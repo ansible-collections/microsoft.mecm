@@ -17,6 +17,9 @@ on:
       - main
       - stable-*
 
+permissions:
+  contents: read
+
 jobs:
   changelog:
-    uses: ansible-network/github_actions/.github/workflows/changelog.yml@main
+    uses: eco-ansible-content/collections-standards/.github/workflows/changelog.yml@49c5370064753b62b01792f25473cf58b05b5d47
