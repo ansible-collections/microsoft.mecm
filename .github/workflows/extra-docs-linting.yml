@@ -12,31 +12,9 @@ on:
   schedule:
     - cron: '0 6 * * *'
 
+permissions:
+  contents: read
+
 jobs:
-  docsite:
-    name: Lint extra docsite docs and links
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    steps:
-
-      - name: Check out code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
-      - name: Install ansible-core and antsibull-docs
-        run: pip install ansible-core antsibull-docs --disable-pip-version-check
-
-      # OPTIONAL If your collection depends on other collections, make sure to install them here
-      # - name: Install dependent collections
-      #   run: >
-      #     ansible-galaxy collection install
-      #     ansible.netcommon
-      #     ansible.utils
-
-      - name: Run collection docs linter
-        run: antsibull-docs lint-collection-docs . --plugin-docs --skip-rstcheck
+  docs-lint:
+    uses: eco-ansible-content/collections-standards/.github/workflows/docs-lint.yml@49c5370064753b62b01792f25473cf58b05b5d47
