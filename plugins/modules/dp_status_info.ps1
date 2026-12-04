@@ -9,8 +9,9 @@
 $spec = @{
     options = @{
         computer_name = @{
-            required = $false; type = "str";
-            removed_in_version = '3.0.0';
+            required = $false
+            type = "str"
+            removed_in_version = '3.0.0'
             removed_from_collection = 'microsoft.mecm'
         }
         distribution_point = @{ type = "list"; elements = "str" }
