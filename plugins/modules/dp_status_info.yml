@@ -22,8 +22,7 @@ DOCUMENTATION:
   options:
     computer_name:
       description:
-        - The SCCM site server computer name to connect to.
-        - Defaults to localhost if not specified.
+        - This parameter has no effect on the module and will be removed in version 3.0.0
       required: false
       type: str
     distribution_point:
