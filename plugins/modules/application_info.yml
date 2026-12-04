@@ -63,6 +63,7 @@ RETURN:
         description:
           - The package ID of the application content.
           - This can be used to look up content distribution status, for example with M(microsoft.mecm.dp_status_info).
+          - This is empty if the application does not have a deployment type with content.
         type: str
         returned: always
         sample: "XYZ00012"

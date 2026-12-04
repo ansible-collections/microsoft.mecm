@@ -98,6 +98,14 @@
         name: "{{ test_app_name }}"
       register: _app_info
 
+    - name: Debug application package_id
+      ansible.builtin.debug:
+        var: _app_info.applications[0].package_id
+
+    - name: Stop here to inspect package_id
+      ansible.builtin.fail:
+        msg: "Stopping after package_id debug"
+
     - name: Assert creation, idempotency, and info values
       ansible.builtin.assert:
         that:
@@ -105,7 +113,9 @@
           - _create_app_idempotent is not changed
           - _app_info.applications | length == 1
           - _app_info.applications[0].name == test_app_name
-          - _app_info.applications[0].package_id is match("^" ~ (test_site_code | upper) ~ "[0-9A-F]{5}$")
+          - _app_info.applications[0].package_id is defined
+          # PackageID is only assigned once the application has a deployment type with content
+          - (_app_info.applications[0].package_id | default('', true)) is match("^(" ~ (test_site_code | upper) ~ "[0-9A-F]{5})?$")
           - _app_info.applications[0].description == "Test application created by integration test"
           - _app_info.applications[0].publisher == "Test Publisher"
           - _app_info.applications[0].software_version == "1.0.0"
