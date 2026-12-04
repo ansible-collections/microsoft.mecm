@@ -5,17 +5,7 @@
 
 #AnsibleRequires -CSharpUtil Ansible.Basic
 #AnsibleRequires -PowerShell ..module_utils._CMPsSetupUtils
-
-
-$DEPLOY_PURPOSE_MAP = @{
-    'Required' = 1
-    'Available' = 2
-}
-
-$DEPLOY_ACTION_MAP = @{
-    'Install' = 0
-    'Uninstall' = 2
-}
+#AnsibleRequires -PowerShell ..module_utils._AppDeploymentUtils
 
 
 function Assert-DateTimeParam {
@@ -73,23 +63,6 @@ function Assert-DeploymentDate {
 }
 
 
-function Format-DeploymentResult {
-    param ([Parameter(Mandatory = $true)][object]$deployment)
-    $purpose_int = [int]$deployment.DesiredConfigType
-    $action_int = [int]$deployment.OfferTypeID
-    $purpose_key = ($DEPLOY_PURPOSE_MAP.GetEnumerator() | Where-Object { $_.Value -eq $purpose_int } | Select-Object -First 1).Key
-    $action_key = ($DEPLOY_ACTION_MAP.GetEnumerator() | Where-Object { $_.Value -eq $action_int } | Select-Object -First 1).Key
-    return @{
-        name = $deployment.ApplicationName
-        collection_name = $deployment.CollectionName
-        deploy_purpose = if ($purpose_key) { $purpose_key } else { $purpose_int.ToString() }
-        deploy_action = if ($action_key) { $action_key } else { $action_int.ToString() }
-        available_date_time = Format-DateTimeAsStringSafely -dateTimeObject $deployment.StartTime
-        deadline_date_time = Format-DateTimeAsStringSafely -dateTimeObject $deployment.EnforcementDeadline
-    }
-}
-
-
 function Test-DeploymentNeedsUpdate {
     param (
         [Parameter(Mandatory = $true)][object]$module,
@@ -105,7 +78,7 @@ function Test-DeploymentNeedsUpdate {
     }
 
     # deadline_date_time - not applicable for Available deployments; MECM ignores it
-    $is_available_deployment = [int]$deployment.DesiredConfigType -eq $DEPLOY_PURPOSE_MAP['Available']
+    $is_available_deployment = Test-AppDeploymentIsAvailable -deployment $deployment
     if (-not $is_available_deployment -and -not [string]::IsNullOrEmpty($module.Params.deadline_date_time)) {
         # MECM stores EnforcementDeadline in UTC; convert desired to UTC before comparing
         $desired_dt_utc = (Get-Date $module.Params.deadline_date_time).ToUniversalTime()
@@ -156,7 +129,7 @@ $existing = $all_app_deployments | Where-Object { $_.CollectionName -eq $collect
 if ($state -eq 'absent') {
     if ($null -ne $existing) {
         $module.result.changed = $true
-        $module.result.deployment = Format-DeploymentResult -deployment $existing
+        $module.result.deployment = Format-AppDeploymentResult -deployment $existing
         if (-not $module.CheckMode) {
             try {
                 Remove-CMApplicationDeployment -InputObject $existing -Force -Confirm:$false | Out-Null
@@ -275,7 +248,7 @@ elseif ($state -eq 'present') {
         if (-not $module.CheckMode) {
             $created = @(Get-CMApplicationDeployment -Name $name -ErrorAction SilentlyContinue) |
                 Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
-            $module.result.deployment = Format-DeploymentResult -deployment $created
+            $module.result.deployment = Format-AppDeploymentResult -deployment $created
         }
         else {
             $module.result.deployment = @{
@@ -306,7 +279,7 @@ elseif ($state -eq 'present') {
             )
         }
 
-        if ([int]$existing.DesiredConfigType -eq $DEPLOY_PURPOSE_MAP['Available'] -and
+        if ((Test-AppDeploymentIsAvailable -deployment $existing) -and
             -not [string]::IsNullOrEmpty($module.Params.deadline_date_time)) {
             $module.Warn(
                 "deadline_date_time is ignored because this is an Available deployment. " +
@@ -341,10 +314,10 @@ elseif ($state -eq 'present') {
         if (-not $module.CheckMode) {
             $updated = @(Get-CMApplicationDeployment -Name $name -ErrorAction SilentlyContinue) |
                 Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
-            $module.result.deployment = Format-DeploymentResult -deployment $updated
+            $module.result.deployment = Format-AppDeploymentResult -deployment $updated
         }
         else {
-            $existing_formatted = Format-DeploymentResult -deployment $existing
+            $existing_formatted = Format-AppDeploymentResult -deployment $existing
             $module.result.deployment = @{
                 name = $name
                 collection_name = $collection_name
