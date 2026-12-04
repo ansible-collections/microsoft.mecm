@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - application_deployments, application_deployments_info - Fix ``deploy_action`` and ``deploy_purpose`` being swapped
+    in returned values. The values were read from the wrong properties on the deployment object
+    (https://github.com/ansible-collections/microsoft.mecm/issues/58).
+  - application_deployments - Fix deadline changes not being detected on ``Uninstall`` deployments, and the
+    deadline ignored warning not being shown for ``Available`` deployments.

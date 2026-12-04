@@ -104,7 +104,7 @@
         site_code: "{{ test_site_code }}"
         name: "{{ test_app_name }}"
         collection_name: "{{ test_collection_name }}"
-        deploy_action: Install
+        deploy_action: Uninstall
         deploy_purpose: Required
         available_date_time: "{{ test_available_dt }}"
         deadline_date_time: "{{ test_deadline_dt }}"
@@ -133,7 +133,7 @@
         site_code: "{{ test_site_code }}"
         name: "{{ test_app_name }}"
         collection_name: "{{ test_collection_name }}"
-        deploy_action: Install
+        deploy_action: Uninstall
         deploy_purpose: Required
         available_date_time: "{{ test_available_dt }}"
         deadline_date_time: "{{ test_deadline_dt }}"
@@ -158,11 +158,15 @@
       ansible.builtin.assert:
         that:
           - _create is changed
+          - _create.deployment.deploy_action == "Uninstall"
+          - _create.deployment.deploy_purpose == "Required"
           - _create_idempotent is not changed
+          - _create_idempotent.deployment.deploy_action == "Uninstall"
+          - _create_idempotent.deployment.deploy_purpose == "Required"
           - _info_after_create.deployments | length == 1
           - _info_after_create.deployments[0].name == test_app_name
           - _info_after_create.deployments[0].collection_name == test_collection_name
-          - _info_after_create.deployments[0].deploy_action == "Install"
+          - _info_after_create.deployments[0].deploy_action == "Uninstall"
           - _info_after_create.deployments[0].deploy_purpose == "Required"
 
     # ===========================================================
@@ -174,8 +178,8 @@
         site_code: "{{ test_site_code }}"
         name: "{{ test_app_name }}"
         collection_name: "{{ test_collection_name }}"
-        deploy_action: Uninstall
-        deploy_purpose: Required
+        deploy_action: Install
+        deploy_purpose: Available
         state: present
       register: _creation_only_warning
 
@@ -196,7 +200,9 @@
     - name: Assert deploy_action and deploy_purpose were not changed
       ansible.builtin.assert:
         that:
-          - _info_after_creation_only.deployments[0].deploy_action == "Install"
+          - _creation_only_warning.deployment.deploy_action == "Uninstall"
+          - _creation_only_warning.deployment.deploy_purpose == "Required"
+          - _info_after_creation_only.deployments[0].deploy_action == "Uninstall"
           - _info_after_creation_only.deployments[0].deploy_purpose == "Required"
 
     # ===========================================================
