@@ -16,6 +16,14 @@ DOCUMENTATION:
         - The site code of the site for which you want to create or remove the PS drive.
       type: str
       required: true
+    computer_name:
+      description:
+        - Specify the fully qualified domain name (FQDN) of the site server to use as the root of the PS drive.
+        - If this is not specified, the host running the module is used.
+        - If this is specified, the host running the module must be able to resolve and access the server.
+        - This can only be set when creating a new site drive. This module does not consider this for idempotency checks.
+      type: str
+      required: false
     state:
       description:
         - Whether to create or remove the PS drive.
@@ -32,6 +40,13 @@ EXAMPLES: |
   - name: Create the PS drive for the site "XYZ" if it doesn't exist
     microsoft.mecm.site_ps_drive:
       site_code: XYZ
+      state: present
+
+  # Creates 'XYZ:\' drive rooted at a remote site server
+  - name: Create the PS drive for the site "XYZ" on a remote site server
+    microsoft.mecm.site_ps_drive:
+      site_code: XYZ
+      computer_name: sccm-server.domain.com
       state: present
 
   - name: Remove the PS drive for the site "XYZ" if it exists
