@@ -9,6 +9,7 @@
 $spec = @{
     options = @{
         site_code = @{ type = 'str'; required = $true }
+        computer_name = @{ type = 'str'; required = $false }
         state = @{ type = 'str'; required = $false; default = "present" ; choices = @("present", "absent") }
     }
     supports_check_mode = $true
@@ -41,7 +42,12 @@ if ($module.CheckMode) {
 # Create or remove the site drive
 try {
     if ($state -eq "present") {
-        $computer_name = Get-LocalComputerFQDN
+        if ($module.Params.computer_name) {
+            $computer_name = $module.Params.computer_name
+        }
+        else {
+            $computer_name = Get-LocalComputerFQDN
+        }
         New-PSDrive -Name $site_code -PSProvider CMSite -Root $computer_name
     }
     else {
