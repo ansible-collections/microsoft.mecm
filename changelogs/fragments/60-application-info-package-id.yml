@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - application_info - Add RV(applications[].package_id) to the returned application information
+    (https://github.com/ansible-collections/microsoft.mecm/issues/60).

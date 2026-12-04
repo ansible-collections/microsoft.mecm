@@ -71,6 +71,7 @@ foreach ($app in $applications) {
     $module.result.applications += @{
         name = $app.LocalizedDisplayName
         id = $app.CI_ID.ToString()
+        package_id = $app.PackageID
         description = $app.LocalizedDescription
         publisher = $app.Manufacturer
         software_version = $app.SoftwareVersion

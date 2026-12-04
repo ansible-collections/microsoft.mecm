@@ -59,6 +59,13 @@ RETURN:
         type: str
         returned: always
         sample: "16777001"
+      package_id:
+        description:
+          - The package ID of the application content.
+          - This can be used to look up content distribution status, for example with M(microsoft.mecm.dp_status_info).
+        type: str
+        returned: always
+        sample: "XYZ00012"
       description:
         description: The localized description of the application.
         type: str
