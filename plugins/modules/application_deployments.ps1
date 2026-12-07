@@ -247,7 +247,7 @@ elseif ($state -eq 'present') {
 
         if (-not $module.CheckMode) {
             $created = @(Get-CMApplicationDeployment -Name $name -ErrorAction SilentlyContinue) |
-                Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
+            Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
             $module.result.deployment = Format-AppDeploymentResult -deployment $created
         }
         else {
@@ -279,14 +279,6 @@ elseif ($state -eq 'present') {
             )
         }
 
-        if ((Test-AppDeploymentIsAvailable -deployment $existing) -and
-            -not [string]::IsNullOrEmpty($module.Params.deadline_date_time)) {
-            $module.Warn(
-                "deadline_date_time is ignored because this is an Available deployment. " +
-                "Remove deadline_date_time from the task to suppress this warning."
-            )
-        }
-
         $needs_update = Test-DeploymentNeedsUpdate -module $module -deployment $existing
         $module.result.changed = $needs_update
 
@@ -313,7 +305,7 @@ elseif ($state -eq 'present') {
 
         if (-not $module.CheckMode) {
             $updated = @(Get-CMApplicationDeployment -Name $name -ErrorAction SilentlyContinue) |
-                Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
+            Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
             $module.result.deployment = Format-AppDeploymentResult -deployment $updated
         }
         else {
