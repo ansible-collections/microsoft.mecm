@@ -68,10 +68,25 @@ foreach ($app in $applications) {
     catch {
         $module.FailJson("Failed to parse application XML metadata: $($_.Exception.Message)", $_)
     }
+    # PackageID is a lazy property on SMS_Application and may not be populated, so fall back to
+    # the application's content package, which is linked by the application model name.
+    $package_id = $app.PackageID
+    if ([string]::IsNullOrEmpty($package_id) -and $app.HasContent) {
+        try {
+            $content_package = Get-CimInstance -Namespace "root\SMS\site_$site_code" -ClassName "SMS_ContentPackage" `
+                -Filter "SecurityKey='$($app.ModelName)'" -ErrorAction Stop | Select-Object -First 1
+            if ($null -ne $content_package) {
+                $package_id = $content_package.PackageID
+            }
+        }
+        catch {
+            $module.Warn("Failed to query the content package for application '$($app.LocalizedDisplayName)': $($_.Exception.Message)")
+        }
+    }
     $module.result.applications += @{
         name = $app.LocalizedDisplayName
         id = $app.CI_ID.ToString()
-        package_id = $app.PackageID
+        package_id = $package_id
         description = $app.LocalizedDescription
         publisher = $app.Manufacturer
         software_version = $app.SoftwareVersion
