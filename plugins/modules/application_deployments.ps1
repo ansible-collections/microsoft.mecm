@@ -247,7 +247,7 @@ elseif ($state -eq 'present') {
 
         if (-not $module.CheckMode) {
             $created = @(Get-CMApplicationDeployment -Name $name -ErrorAction SilentlyContinue) |
-            Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
+                Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
             $module.result.deployment = Format-AppDeploymentResult -deployment $created
         }
         else {
@@ -305,7 +305,7 @@ elseif ($state -eq 'present') {
 
         if (-not $module.CheckMode) {
             $updated = @(Get-CMApplicationDeployment -Name $name -ErrorAction SilentlyContinue) |
-            Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
+                Where-Object { $_.CollectionName -eq $collection_name } | Select-Object -First 1
             $module.result.deployment = Format-AppDeploymentResult -deployment $updated
         }
         else {
