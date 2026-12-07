@@ -21,7 +21,8 @@ DOCUMENTATION:
         - Specify the fully qualified domain name (FQDN) of the site server to use as the root of the PS drive.
         - If this is not specified, the host running the module is used.
         - If this is specified, the host running the module must be able to resolve and access the server.
-        - This can only be set when creating a new site drive. This module does not consider this for idempotency checks.
+        - This is only used when creating a new site drive. This module does not consider this for idempotency checks,
+          nor is it used for the V(absent) state.
       type: str
       required: false
     state:
