@@ -71,18 +71,15 @@ EXAMPLES: |
 
   - name: Get status of all packages on remote SCCM server
     microsoft.mecm.dp_status_info:
-      computer_name: "sccm-server.domain.com"
       site_code: "PS1"
 
   - name: Get status of specific package on all distribution points
     microsoft.mecm.dp_status_info:
-      computer_name: "sccm-server.domain.com"
       site_code: "PS1"
       package_id: "ECO00003"
 
   - name: Get status of all packages on specific distribution points
     microsoft.mecm.dp_status_info:
-      computer_name: "sccm-server.domain.com"
       site_code: "PS1"
       distribution_point:
         - "DP-NYC-01.domain.com"
@@ -90,14 +87,12 @@ EXAMPLES: |
 
   - name: Get status of specific package on specific distribution point
     microsoft.mecm.dp_status_info:
-      computer_name: "sccm-server.domain.com"
       site_code: "PS1"
       distribution_point: ["DP-NYC-01.domain.com"]
       package_id: "ECO00003"
 
   - name: Check distribution readiness before deployment
     microsoft.mecm.dp_status_info:
-      computer_name: "{{ sccm_server }}"
       site_code: "{{ sccm_site_code }}"
       package_id: "{{ critical_package_id }}"
     register: dp_status

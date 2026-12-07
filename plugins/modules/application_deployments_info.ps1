@@ -5,17 +5,7 @@
 
 #AnsibleRequires -CSharpUtil Ansible.Basic
 #AnsibleRequires -PowerShell ..module_utils._CMPsSetupUtils
-
-
-$DEPLOY_PURPOSE_MAP = @{
-    'Required' = 1
-    'Available' = 2
-}
-
-$DEPLOY_ACTION_MAP = @{
-    'Install' = 0
-    'Uninstall' = 2
-}
+#AnsibleRequires -PowerShell ..module_utils._AppDeploymentUtils
 
 
 $spec = @{
@@ -74,21 +64,7 @@ else {
 
 foreach ($dep in $deployments) {
     if ($null -eq $dep) { continue }
-
-    $purpose_int = [int]$dep.DesiredConfigType
-    $action_int = [int]$dep.OfferTypeID
-    $purpose_key = ($DEPLOY_PURPOSE_MAP.GetEnumerator() | Where-Object { $_.Value -eq $purpose_int } | Select-Object -First 1).Key
-    $action_key = ($DEPLOY_ACTION_MAP.GetEnumerator() | Where-Object { $_.Value -eq $action_int } | Select-Object -First 1).Key
-
-    $entry = @{
-        name = $dep.ApplicationName
-        collection_name = $dep.CollectionName
-        deploy_purpose = if ($purpose_key) { $purpose_key } else { $purpose_int.ToString() }
-        deploy_action = if ($action_key) { $action_key } else { $action_int.ToString() }
-        available_date_time = Format-DateTimeAsStringSafely -dateTimeObject $dep.StartTime
-        deadline_date_time = Format-DateTimeAsStringSafely -dateTimeObject $dep.EnforcementDeadline
-    }
-    $results.Add($entry) | Out-Null
+    $results.Add((Format-AppDeploymentResult -deployment $dep)) | Out-Null
 }
 
 $module.result.deployments = @($results)
