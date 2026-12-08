@@ -75,7 +75,7 @@ foreach ($app in $applications) {
         $content_packages = @()
         try {
             $content_packages = @(Get-CimInstance -Namespace "root\SMS\site_$site_code" -ClassName "SMS_ContentPackage" `
-                -Filter "SecurityKey='$($app.ModelName)'" -ErrorAction Stop)
+                    -Filter "SecurityKey='$($app.ModelName)'" -ErrorAction Stop)
         }
         catch {
             $module.Warn("Failed to query the content package for application '$($app.LocalizedDisplayName)': $($_.Exception.Message)")
