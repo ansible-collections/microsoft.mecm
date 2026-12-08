@@ -102,6 +102,18 @@
           - _msi_info_by_name.deployment_types[0].name == test_msi_dt_name
           - _msi_info_by_name.deployment_types[0].technology == "MSI"
 
+    - name: Get application info after adding MSI deployment type with content
+      microsoft.mecm.application_info:
+        site_code: "{{ test_site_code }}"
+        name: "{{ test_app_name }}"
+      register: _app_info_with_content
+
+    - name: Assert application package_id is set once it has content
+      ansible.builtin.assert:
+        that:
+          - _app_info_with_content.applications | length == 1
+          - _app_info_with_content.applications[0].package_id is match("^" ~ (test_site_code | upper) ~ "[0-9A-F]{5}$")
+
     # =======================================================
     # SCRIPT DEPLOYMENT TYPE
     # =======================================================

@@ -105,6 +105,10 @@
           - _create_app_idempotent is not changed
           - _app_info.applications | length == 1
           - _app_info.applications[0].name == test_app_name
+          # PackageID is only assigned once the application has a deployment type with content,
+          # which is covered by the win_sccm_application_deployment_type target
+          - _app_info.applications[0].package_id is defined
+          - not _app_info.applications[0].package_id
           - _app_info.applications[0].description == "Test application created by integration test"
           - _app_info.applications[0].publisher == "Test Publisher"
           - _app_info.applications[0].software_version == "1.0.0"
