@@ -72,15 +72,21 @@ foreach ($app in $applications) {
     # the application's content package, which is linked by the application model name.
     $package_id = $app.PackageID
     if ([string]::IsNullOrEmpty($package_id) -and $app.HasContent) {
+        $content_packages = @()
         try {
-            $content_package = Get-CimInstance -Namespace "root\SMS\site_$site_code" -ClassName "SMS_ContentPackage" `
-                -Filter "SecurityKey='$($app.ModelName)'" -ErrorAction Stop | Select-Object -First 1
-            if ($null -ne $content_package) {
-                $package_id = $content_package.PackageID
-            }
+            $content_packages = @(Get-CimInstance -Namespace "root\SMS\site_$site_code" -ClassName "SMS_ContentPackage" `
+                -Filter "SecurityKey='$($app.ModelName)'" -ErrorAction Stop)
         }
         catch {
             $module.Warn("Failed to query the content package for application '$($app.LocalizedDisplayName)': $($_.Exception.Message)")
+        }
+        if ($content_packages.Count -gt 1) {
+            $package_ids = $content_packages.PackageID -join ', '
+            $module.FailJson("Multiple content packages ($package_ids) found for application '$($app.LocalizedDisplayName)'. " +
+                "An application should only have one content package. This is a module bug.")
+        }
+        if ($content_packages.Count -eq 1) {
+            $package_id = $content_packages[0].PackageID
         }
     }
     $module.result.applications += @{
