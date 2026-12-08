@@ -168,6 +168,8 @@
           - _info_after_create.deployments[0].collection_name == test_collection_name
           - _info_after_create.deployments[0].deploy_action == "Uninstall"
           - _info_after_create.deployments[0].deploy_purpose == "Required"
+          - _info_after_create.deployments[0].enabled is boolean
+          - _info_after_create.deployments[0].enabled == true
 
     # ===========================================================
     # CREATION-ONLY PARAMS WARNING - deploy_purpose and deploy_action

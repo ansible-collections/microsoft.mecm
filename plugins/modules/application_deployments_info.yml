@@ -87,6 +87,13 @@ RETURN:
         type: str
         returned: always
         sample: "Install"
+      enabled:
+        description:
+          - Whether the deployment is enabled (active).
+          - When V(false), the deployment is disabled and clients will not act on it.
+        type: bool
+        returned: always
+        sample: true
       available_date_time:
         description:
           - Date and time when the deployment became available.

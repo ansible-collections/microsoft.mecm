@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - application_deployments_info - added the ``enabled`` return value, which indicates whether each deployment is enabled (active).

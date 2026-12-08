@@ -64,7 +64,9 @@ else {
 
 foreach ($dep in $deployments) {
     if ($null -eq $dep) { continue }
-    $results.Add((Format-AppDeploymentResult -deployment $dep)) | Out-Null
+    $entry = Format-AppDeploymentResult -deployment $dep
+    $entry.enabled = [bool]$dep.Enabled
+    $results.Add($entry) | Out-Null
 }
 
 $module.result.deployments = @($results)
